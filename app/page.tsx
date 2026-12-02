@@ -1,14 +1,39 @@
+import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
+import Link from 'next/link'
+import { AccentSync } from '@/components/AccentSync'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { getCurrentUser } from '@/lib/auth/session'
+import { getProfile } from '@/lib/profile/repository'
 import { createClient } from '@/lib/supabase/server'
 
-// Reading the session needs cookies (runtime data), so it lives in a
-// component wrapped in <Suspense>; the header and layout stay static.
-async function Account() {
+// Needs the session and the profile (runtime data), so it lives inside <Suspense>.
+// Someone without a profile yet goes to /hello first.
+async function Welcome() {
+  const user = await getCurrentUser()
+  if (!user) redirect('/login')
+
   const supabase = await createClient()
-  const { data } = await supabase.auth.getClaims()
-  const email = typeof data?.claims?.email === 'string' ? data.claims.email : null
-  return email ? <p className="mt-2 text-muted">{email}</p> : null
+  const profile = await getProfile(supabase, user.id)
+  if (!profile) redirect('/hello')
+
+  return (
+    <>
+      <AccentSync accent={profile.primaryColor} />
+      <h1 className="text-3xl font-bold tracking-tight">Hola, {profile.displayName}</h1>
+      <p className="mt-6 max-w-[34ch] text-muted">Aquí irán tus misiones de hoy.</p>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link href="/hello" className="btn-neu inline-flex h-12 items-center px-6 text-sm font-medium">
+          Editar mis datos
+        </Link>
+        <form action="/auth/signout" method="post">
+          <button type="submit" className="btn-neu h-12 px-6 text-sm font-medium">
+            Cerrar sesión
+          </button>
+        </form>
+      </div>
+    </>
+  )
 }
 
 export default function Home() {
@@ -19,18 +44,9 @@ export default function Home() {
         <ThemeToggle />
       </header>
       <section className="flex flex-1 flex-col justify-center">
-        <h1 className="text-3xl font-bold tracking-tight">Sesión iniciada</h1>
         <Suspense fallback={null}>
-          <Account />
+          <Welcome />
         </Suspense>
-        <p className="mt-6 max-w-[34ch] text-muted">
-          Aquí irá tu perfil y tus misiones de hoy.
-        </p>
-        <form action="/auth/signout" method="post" className="mt-8">
-          <button type="submit" className="btn-neu h-12 px-6 text-sm font-medium">
-            Cerrar sesión
-          </button>
-        </form>
       </section>
     </main>
   )

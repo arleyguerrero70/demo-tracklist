@@ -125,6 +125,67 @@ body {
 }
 .btn-neu:active { box-shadow: inset -3px -3px 7px var(--neu-light), inset 3px 3px 7px var(--neu-dark); }
 
+/* Text input, pressed into the surface (the "Specification" tab look in the Figma). */
+.field {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 0;
+  color: var(--text);
+  background: var(--sheet-to);
+  box-shadow: inset -4px -4px 8px var(--neu-light), inset 4px 4px 8px var(--neu-dark);
+  font: inherit;
+  font-size: 15px;
+}
+.field:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.field[readonly] { color: var(--text-muted); cursor: default; }
+
+/* Radio options drawn as chips: pressed when idle, raised and coloured when chosen. */
+.choice-input { position: absolute; opacity: 0; pointer-events: none; }
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 10px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-muted);
+  background: var(--sheet-to);
+  box-shadow: inset -3px -3px 7px var(--neu-light), inset 3px 3px 7px var(--neu-dark);
+  cursor: pointer;
+  transition: box-shadow 0.12s ease, color 0.12s ease;
+}
+.choice-input:checked + .chip {
+  background: var(--bg);
+  color: var(--primary);
+  font-weight: 700;
+  box-shadow: -4px -4px 10px var(--neu-light), 4px 4px 10px var(--neu-dark);
+}
+.choice-input:focus-visible + .chip { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Colour choice: a round swatch painted with that colour's own gradient. */
+.swatch {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  cursor: pointer;
+  background: linear-gradient(150deg, var(--sw-from), var(--sw-to));
+  box-shadow: 0 8px 18px var(--glow);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.swatch .check { opacity: 0; transition: opacity 0.12s ease; }
+.choice-input:checked + .swatch {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 3px var(--sheet-to), 0 0 0 5px var(--text);
+}
+.choice-input:checked + .swatch .check { opacity: 1; }
+.choice-input:focus-visible + .swatch { outline: 2px solid var(--primary); outline-offset: 6px; }
+
 /* Theme toggle shows the icon of the theme you would switch TO. */
 .icon-sun { display: none; }
 :root[data-theme="dark"] .icon-sun { display: block; }
