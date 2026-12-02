@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { getCurrentUser } from '@/lib/auth/session'
-import { googleDefaults } from '@/lib/profile/google'
+import { googleDisplayName } from '@/lib/profile/google'
 import { getProfile } from '@/lib/profile/repository'
 import { DEFAULT_ACCENT } from '@/lib/theme/palette'
 import { createClient } from '@/lib/supabase/server'
@@ -15,20 +15,18 @@ async function HelloContent() {
 
   const supabase = await createClient()
   const saved = await getProfile(supabase, user.id)
-  const google = googleDefaults({ email: user.email, metadata: user.metadata })
+  const googleName = googleDisplayName({ email: user.email, metadata: user.metadata })
 
   // First visit: start from Google's data. Later visits: start from what was saved.
   const defaults: HelloDefaults = saved
     ? {
         displayName: saved.displayName,
-        email: google.email,
         gender: saved.gender,
         birthDate: saved.birthDate ?? '',
         primaryColor: saved.primaryColor,
       }
     : {
-        displayName: google.displayName,
-        email: google.email,
+        displayName: googleName,
         gender: 'prefiero_no_decir',
         birthDate: '',
         primaryColor: DEFAULT_ACCENT,

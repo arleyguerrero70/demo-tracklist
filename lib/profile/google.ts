@@ -9,9 +9,9 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
 }
 
-// Starting values for the "confirm your data" screen, taken from the Google account.
-export function googleDefaults({ email, metadata }: GoogleIdentity): { displayName: string; email: string } {
-  const address = text(email)
-  const name = text(metadata.full_name) || text(metadata.name) || address.split('@')[0]
-  return { displayName: name.slice(0, MAX_NAME_LENGTH), email: address }
+// Starting name for the "confirm your data" screen, taken from the Google account.
+// The email is only a last-resort fallback: it is never shown or stored here.
+export function googleDisplayName({ email, metadata }: GoogleIdentity): string {
+  const name = text(metadata.full_name) || text(metadata.name) || text(email).split('@')[0]
+  return name.slice(0, MAX_NAME_LENGTH)
 }

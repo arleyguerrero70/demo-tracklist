@@ -6,7 +6,6 @@ import { saveProfileAction, type SaveState } from './actions'
 
 export type HelloDefaults = {
   displayName: string
-  email: string
   gender: string
   birthDate: string
   primaryColor: AccentId
@@ -71,16 +70,6 @@ export function HelloForm({ defaults }: { defaults: HelloDefaults }) {
         <FieldError id="displayName-error" message={errors.displayName} />
       </div>
 
-      <div>
-        <label htmlFor="email" className="mb-2 block text-sm font-medium text-text">
-          Correo
-        </label>
-        <input id="email" type="email" readOnly value={defaults.email} className="field" aria-describedby="email-note" />
-        <p id="email-note" className="mt-2 text-xs text-muted">
-          Es el correo con el que inicias sesión, por eso no se puede cambiar aquí.
-        </p>
-      </div>
-
       <fieldset>
         <legend className="mb-2 text-sm font-medium text-text">Género</legend>
         <div className="grid grid-cols-3 gap-3">
@@ -142,7 +131,7 @@ export function HelloForm({ defaults }: { defaults: HelloDefaults }) {
                 title={PALETTE[id].label}
                 style={{ '--sw-from': PALETTE[id].from, '--sw-to': PALETTE[id].to } as React.CSSProperties}
               >
-                <svg className="check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg className="check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--on-primary)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12.5l4.5 4.5L19 7.5" />
                 </svg>
               </label>
