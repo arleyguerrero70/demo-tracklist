@@ -7,17 +7,19 @@ import { ACCENT_IDS, DEFAULT_ACCENT, PALETTE, SURFACES, isAccentId } from './pal
 const AA_TEXT = 4.5
 
 describe('palette', () => {
-  test('offers exactly five colours and blue is the default', () => {
+  test('offers exactly five colours, with gold instead of orange, and blue is the default', () => {
     expect(ACCENT_IDS).toHaveLength(5)
+    expect(ACCENT_IDS).toContain('dorado')
+    expect(ACCENT_IDS).not.toContain('naranja')
     expect(DEFAULT_ACCENT).toBe('azul')
     expect(isAccentId('azul')).toBe(true)
     expect(isAccentId('rojo')).toBe(false)
   })
 
-  test.each(ACCENT_IDS)('%s: white button label is readable on both ends of the gradient', (id) => {
-    const { from, to } = PALETTE[id]
-    expect(contrastRatio('#ffffff', from)).toBeGreaterThanOrEqual(AA_TEXT)
-    expect(contrastRatio('#ffffff', to)).toBeGreaterThanOrEqual(AA_TEXT)
+  test.each(ACCENT_IDS)('%s: the button label is readable on both ends of the gradient', (id) => {
+    const { from, to, onAccent } = PALETTE[id]
+    expect(contrastRatio(onAccent, from)).toBeGreaterThanOrEqual(AA_TEXT)
+    expect(contrastRatio(onAccent, to)).toBeGreaterThanOrEqual(AA_TEXT)
   })
 
   test.each(ACCENT_IDS)('%s: accent text is readable on the dark and light surfaces', (id) => {
@@ -45,7 +47,8 @@ describe('globals.css stays in sync with the palette', () => {
 
   test.each(ACCENT_IDS)('%s: CSS variables match the palette values', (id) => {
     const block = blockFor(id).toLowerCase()
-    const { from, to, onDark, onLight } = PALETTE[id]
+    const { from, to, onAccent, onDark, onLight } = PALETTE[id]
+    expect(block).toContain(`--on-primary: ${onAccent};`)
     expect(block).toContain(`--primary-from: ${from};`)
     expect(block).toContain(`--primary-to: ${to};`)
     expect(block).toContain(`--accent-on-dark: ${onDark};`)

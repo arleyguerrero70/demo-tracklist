@@ -10,6 +10,7 @@
 */
 :root {
   /* accent: azul (default) */
+  --on-primary: #ffffff;
   --primary-from: #1a78d0;
   --primary-to: #4e4af2;
   --accent-on-dark: #3d9cea;
@@ -29,6 +30,7 @@
 }
 
 :root[data-accent="verde"] {
+  --on-primary: #ffffff;
   --primary-from: #12805c;
   --primary-to: #0b6a58;
   --accent-on-dark: #3ddc97;
@@ -36,24 +38,27 @@
 }
 
 :root[data-accent="morado"] {
+  --on-primary: #ffffff;
   --primary-from: #8a4ae0;
   --primary-to: #5b2fc4;
   --accent-on-dark: #b794f6;
   --accent-on-light: #6d3fd1;
 }
 
-:root[data-accent="naranja"] {
-  --primary-from: #bd520a;
-  --primary-to: #a0400a;
-  --accent-on-dark: #ffa15a;
-  --accent-on-light: #9a4208;
+:root[data-accent="dorado"] {
+  --on-primary: #1b2333;
+  --primary-from: #f2c14e;
+  --primary-to: #c8961e;
+  --accent-on-dark: #f2c14e;
+  --accent-on-light: #7a5800;
 }
 
 :root[data-accent="rosa"] {
-  --primary-from: #d6336c;
-  --primary-to: #a61e4d;
-  --accent-on-dark: #ff8fb1;
-  --accent-on-light: #b8225c;
+  --on-primary: #ffffff;
+  --primary-from: #b4206a;
+  --primary-to: #7a1450;
+  --accent-on-dark: #f28cc0;
+  --accent-on-light: #a3175a;
 }
 
 :root[data-theme="dark"] {
@@ -106,7 +111,7 @@ body {
   background: linear-gradient(172deg, var(--primary-from) 2%, var(--primary-to) 115%);
   border: 1px solid rgb(255 255 255 / 0.55);
   border-radius: 10px;
-  color: #fff;
+  color: var(--on-primary);
   box-shadow: 0 14px 30px var(--glow);
   transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
 }
