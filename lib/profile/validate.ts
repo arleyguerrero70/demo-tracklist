@@ -1,3 +1,5 @@
+import { DEFAULT_ACCENT, isAccentId, type AccentId } from '@/lib/theme/palette'
+
 export const GENDERS = ['mujer', 'hombre', 'prefiero_no_decir'] as const
 export type Gender = (typeof GENDERS)[number]
 
@@ -5,12 +7,14 @@ export type ProfileInput = {
   displayName: string
   gender: string
   birthDate: string
+  primaryColor: string
 }
 
 export type Profile = {
   displayName: string
   gender: Gender
   birthDate: string | null
+  primaryColor: AccentId
 }
 
 export type ProfileErrors = Partial<Record<keyof ProfileInput, string>>
@@ -67,6 +71,13 @@ export function validateProfileInput(
     }
   }
 
+  const colorInput = input.primaryColor.trim()
+  let primaryColor: AccentId = DEFAULT_ACCENT
+  if (colorInput !== '') {
+    if (isAccentId(colorInput)) primaryColor = colorInput
+    else errors.primaryColor = 'Elige uno de los colores disponibles.'
+  }
+
   if (Object.keys(errors).length > 0) return { ok: false, errors }
-  return { ok: true, value: { displayName, gender, birthDate } }
+  return { ok: true, value: { displayName, gender, birthDate, primaryColor } }
 }
