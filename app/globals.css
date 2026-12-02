@@ -2,13 +2,19 @@
 
 /*
   Design tokens, taken from the "Online Bike Shopping App" Figma (Detail screen).
-  The primary colour is a pair of variables so the user can pick their own later:
-  changing --primary-from / --primary-to restyles every button, glow and accent.
+
+  The main colour is chosen by the person (see lib/theme/palette.ts) and applied as
+  <html data-accent="...">. Each accent sets four variables; --primary is the accent
+  tone that reads well on the current theme's surface. app/globals.css and the palette
+  are kept in sync by lib/theme/palette.test.ts.
 */
 :root {
-  --primary-from: #34c8e8;
+  /* accent: azul (default) */
+  --primary-from: #1a78d0;
   --primary-to: #4e4af2;
-  --primary: #3d9cea;
+  --accent-on-dark: #3d9cea;
+  --accent-on-light: #1561ad;
+  --primary: var(--accent-on-light);
 
   /* light theme */
   --bg: #e6ebf3;
@@ -22,7 +28,36 @@
   --glow: rgb(82 108 143 / 0.35);
 }
 
+:root[data-accent="verde"] {
+  --primary-from: #12805c;
+  --primary-to: #0b6a58;
+  --accent-on-dark: #3ddc97;
+  --accent-on-light: #0c7048;
+}
+
+:root[data-accent="morado"] {
+  --primary-from: #8a4ae0;
+  --primary-to: #5b2fc4;
+  --accent-on-dark: #b794f6;
+  --accent-on-light: #6d3fd1;
+}
+
+:root[data-accent="naranja"] {
+  --primary-from: #bd520a;
+  --primary-to: #a0400a;
+  --accent-on-dark: #ffa15a;
+  --accent-on-light: #9a4208;
+}
+
+:root[data-accent="rosa"] {
+  --primary-from: #d6336c;
+  --primary-to: #a61e4d;
+  --accent-on-dark: #ff8fb1;
+  --accent-on-light: #b8225c;
+}
+
 :root[data-theme="dark"] {
+  --primary: var(--accent-on-dark);
   --bg: #242c3b;
   --text: #ffffff;
   --text-muted: rgb(255 255 255 / 0.6);

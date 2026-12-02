@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
+import { ACCENT_IDS, ACCENT_STORAGE_KEY } from "@/lib/theme/palette";
 import { THEME_STORAGE_KEY } from "@/lib/theme/resolve";
 import "./globals.css";
 
@@ -21,15 +22,15 @@ export const viewport: Viewport = {
   ],
 };
 
-// Runs before first paint so the page never flashes the wrong theme.
-// Same rule as lib/theme/resolve.ts: saved choice first, then the system.
-const themeScript = `try{var s=localStorage.getItem('${THEME_STORAGE_KEY}');var t=(s==='light'||s==='dark')?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}`;
+// Runs before first paint so the page never flashes the wrong theme or colour.
+// Same rules as lib/theme: saved theme first, then the system; saved accent if it is valid.
+const startupScript = `try{var d=document.documentElement;var s=localStorage.getItem('${THEME_STORAGE_KEY}');d.dataset.theme=(s==='light'||s==='dark')?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var a=localStorage.getItem('${ACCENT_STORAGE_KEY}');if(${JSON.stringify(ACCENT_IDS)}.indexOf(a)>-1)d.dataset.accent=a}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${poppins.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: startupScript }} />
       </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
