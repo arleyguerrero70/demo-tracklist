@@ -3,12 +3,13 @@ export type AccessDecision =
   | { action: 'redirect'; to: string }
 
 const LOGIN_PATH = '/login'
-const CALLBACK_PATH = '/auth/callback'
+// Reachable by everyone, signed in or not.
+const ALWAYS_PUBLIC = new Set(['/auth/callback', '/privacidad'])
 
 export function decideAccess(input: { pathname: string; isSignedIn: boolean }): AccessDecision {
   const { pathname, isSignedIn } = input
 
-  if (pathname === CALLBACK_PATH) return { action: 'allow' }
+  if (ALWAYS_PUBLIC.has(pathname)) return { action: 'allow' }
 
   if (pathname === LOGIN_PATH) {
     return isSignedIn ? { action: 'redirect', to: '/' } : { action: 'allow' }

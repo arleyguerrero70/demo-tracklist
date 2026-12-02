@@ -26,4 +26,9 @@ describe('decideAccess', () => {
   it('does not treat lookalike paths as public', () => {
     expect(decideAccess({ pathname: '/login-admin', isSignedIn: false })).toEqual({ action: 'redirect', to: '/login' })
   })
+
+  it('keeps the privacy page public for everyone, signed in or not', () => {
+    expect(decideAccess({ pathname: '/privacidad', isSignedIn: false })).toEqual({ action: 'allow' })
+    expect(decideAccess({ pathname: '/privacidad', isSignedIn: true })).toEqual({ action: 'allow' })
+  })
 })
