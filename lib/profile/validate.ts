@@ -23,7 +23,7 @@ export type ProfileResult =
   | { ok: true; value: Profile }
   | { ok: false; errors: ProfileErrors }
 
-const MAX_NAME_LENGTH = 60
+export const MAX_NAME_LENGTH = 60
 const MIN_BIRTH_DATE = '1900-01-01'
 
 function isGender(value: string): value is Gender {
