@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           <h2 className="text-lg font-bold">Qué datos guardamos</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
             <li>De tu cuenta de Google: tu nombre y tu correo electrónico, solo para iniciar sesión.</li>
-            <li>De tu perfil, lo que tú escribes: nombre para mostrar, género (opcional), fecha de nacimiento (opcional) y el color principal que elijas para personalizar la app.</li>
+            <li>De tu perfil, lo que tú escribes: nombre para mostrar, género (opcional), fecha de nacimiento (opcional) el color principal que elijas para personalizar la app y las opciones de tu avatar (personaje, tono de piel, color de cabello y traje).</li>
             <li>Más adelante, el contenido que crees en la app, como tus tickets y misiones.</li>
           </ul>
           <p className="mt-2 text-muted">No pedimos contraseñas y no accedemos a tu Gmail, contactos ni archivos.</p>
