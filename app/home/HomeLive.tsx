@@ -30,6 +30,8 @@ export function HomeLive({
     (current, change: { id: ActionId; value: boolean }) => applyToggle(current, change.id, change.value),
   )
   const state = deriveAvatar({ now: new Date(nowIso), schedule: DEFAULT_SCHEDULE, done: new Set(done) })
+  // A new look (not a new minute) remounts the scene so it eases in.
+  const lookKey = JSON.stringify(state, (key, value) => (key === 'dayKey' || key === 'meals' ? undefined : value))
   const count = actions.filter((id) => done.includes(id)).length
 
   function flip(id: ActionId) {
@@ -46,7 +48,7 @@ export function HomeLive({
   return (
     <>
       <div className="sticky top-0 z-10 -mx-6 bg-[var(--bg)] px-6 pb-3 pt-3">
-        <div className="mx-auto w-[min(100%,calc(38dvh*4/3))]">
+        <div key={lookKey} className="scene-pop mx-auto w-[min(100%,calc(38dvh*4/3))]">
           <RoomScene
             hero={hero}
             colors={colors}
@@ -68,7 +70,7 @@ export function HomeLive({
             <li key={id} className="flex items-center gap-4 py-4">
               <span aria-hidden="true" className="h-10 w-1 shrink-0 rounded-full bg-[var(--primary)]" />
               <div className="min-w-0 flex-1">
-                <p className={`text-lg font-semibold ${isDone ? 'text-muted line-through' : ''}`}>{title}</p>
+                <p className={`task-title text-lg font-semibold ${isDone ? 'text-muted line-through' : ''}`}>{title}</p>
                 <p className="truncate text-xs text-muted">{hint}</p>
               </div>
               <button
