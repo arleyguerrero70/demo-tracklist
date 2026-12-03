@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
-import Link from 'next/link'
 import { AccentSync } from '@/components/AccentSync'
+import { AppMenu } from '@/components/AppMenu'
 import { HomeSkeleton } from '@/components/HomeSkeleton'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { visibleActions } from '@/lib/actions/catalog'
@@ -33,6 +33,7 @@ async function Welcome() {
   return (
     <>
       <AccentSync accent={profile.primaryColor} />
+      <h1 className="mt-5 text-2xl font-bold tracking-tight">Hola, {profile.displayName}</h1>
       <HomeLive
         hero={settings.hero}
         colors={heroColors(settings, profile.primaryColor)}
@@ -40,17 +41,6 @@ async function Welcome() {
         initialDone={[...done]}
         actions={visibleActions(DEFAULT_SCHEDULE)}
       />
-      <h1 className="mt-10 text-2xl font-bold tracking-tight">Hola, {profile.displayName}</h1>
-      <div className="mt-4 flex flex-wrap gap-3 pb-10">
-        <Link href="/hello" className="btn-neu inline-flex h-12 items-center px-6 text-sm font-medium">
-          Editar mis datos
-        </Link>
-        <form action="/auth/signout" method="post">
-          <button type="submit" className="btn-neu h-12 px-6 text-sm font-medium">
-            Cerrar sesión
-          </button>
-        </form>
-      </div>
     </>
   )
 }
@@ -60,14 +50,12 @@ export default function HomePage() {
     <main className="mx-auto flex min-h-dvh w-full max-w-[720px] flex-col px-6 pt-6">
       <header className="flex items-center justify-between">
         <span className="text-xl font-bold tracking-tight">Demo Tracklist</span>
-        <ThemeToggle />
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <AppMenu />
+        </div>
       </header>
-      <div className="mt-3 flex justify-end">
-        <Link href="/avatar" className="btn-neu inline-flex h-10 items-center px-4 text-sm font-medium">
-          Personalizar mi avatar
-        </Link>
-      </div>
-      <section className="flex flex-1 flex-col">
+      <section className="flex flex-1 flex-col pb-10">
         <Suspense fallback={<HomeSkeleton />}>
           <Welcome />
         </Suspense>
