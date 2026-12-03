@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
+import { SheetSkeleton } from '@/components/SheetSkeleton'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { getCurrentUser } from '@/lib/auth/session'
 import { googleDisplayName } from '@/lib/profile/google'
@@ -47,7 +48,7 @@ export default function HelloPage() {
 
       <div className="h-16 shrink-0" aria-hidden="true" />
 
-      <Suspense fallback={<div className="sheet mt-auto h-96" aria-hidden="true" />}>
+      <Suspense fallback={<SheetSkeleton variant="hello" />}>
         <HelloContent />
       </Suspense>
     </main>

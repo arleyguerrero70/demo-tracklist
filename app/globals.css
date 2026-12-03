@@ -199,3 +199,23 @@ body {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Loading placeholder: a soft block with a slow shimmer. It follows the theme through
+   --text, and stands still for people who ask for less motion. */
+.skeleton {
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--text) 8%, transparent) 30%,
+    color-mix(in srgb, var(--text) 16%, transparent) 50%,
+    color-mix(in srgb, var(--text) 8%, transparent) 70%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}

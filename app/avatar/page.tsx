@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { AccentSync } from '@/components/AccentSync'
+import { SheetSkeleton } from '@/components/SheetSkeleton'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { getAvatar } from '@/lib/avatar/repository'
 import { defaultAvatarSettings } from '@/lib/avatar/settings'
@@ -42,7 +43,7 @@ export default function AvatarPage() {
 
       <div className="h-10 shrink-0" aria-hidden="true" />
 
-      <Suspense fallback={<div className="sheet mt-auto h-96" aria-hidden="true" />}>
+      <Suspense fallback={<SheetSkeleton variant="avatar" />}>
         <AvatarContent />
       </Suspense>
     </main>
