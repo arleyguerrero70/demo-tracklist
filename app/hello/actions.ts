@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/lib/auth/session'
+import { destinationAfterHello } from '@/lib/profile/next-step'
 import { saveProfile } from '@/lib/profile/repository'
 import { validateProfileInput, type ProfileErrors, type ProfileInput } from '@/lib/profile/validate'
 import { createClient } from '@/lib/supabase/server'
@@ -36,5 +37,5 @@ export async function saveProfileAction(_previous: SaveState, formData: FormData
   const { error } = await saveProfile(supabase, user.id, result.value)
   if (error) return { values: input, formError: 'No pudimos guardar tus datos. Inténtalo de nuevo.' }
 
-  redirect('/')
+  redirect(destinationAfterHello(field(formData, 'next')))
 }

@@ -148,9 +148,26 @@ export function HelloForm({ defaults }: { defaults: HelloDefaults }) {
         </p>
       )}
 
-      <button type="submit" disabled={pending} className="btn-primary h-14 w-full text-[15px] font-medium disabled:opacity-70">
-        {pending ? 'Guardando…' : 'Confirmar y continuar'}
-      </button>
+      <div className="flex flex-col gap-3">
+        <button
+          type="submit"
+          name="next"
+          value="avatar"
+          disabled={pending}
+          className="btn-primary h-14 w-full text-[15px] font-medium disabled:opacity-70"
+        >
+          {pending ? 'Guardando…' : 'Guardar y personalizar mi avatar'}
+        </button>
+        <button
+          type="submit"
+          name="next"
+          value="home"
+          disabled={pending}
+          className="btn-neu h-12 w-full text-sm font-medium disabled:opacity-70"
+        >
+          Guardar y saltar
+        </button>
+      </div>
     </form>
   )
 }

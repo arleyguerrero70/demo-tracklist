@@ -1,0 +1,58 @@
+import { redirect } from 'next/navigation'
+import { Suspense } from 'react'
+import Link from 'next/link'
+import { AccentSync } from '@/components/AccentSync'
+import { ThemeToggle } from '@/components/ThemeToggle'
+import { getCurrentUser } from '@/lib/auth/session'
+import { getProfile } from '@/lib/profile/repository'
+import { createClient } from '@/lib/supabase/server'
+
+// Needs the session and the profile (runtime data), so it lives inside <Suspense>.
+// Someone without a profile yet goes to /hello first.
+async function Welcome() {
+  const user = await getCurrentUser()
+  if (!user) redirect('/login')
+
+  const supabase = await createClient()
+  const profile = await getProfile(supabase, user.id)
+  if (!profile) redirect('/hello')
+
+  return (
+    <>
+      <AccentSync accent={profile.primaryColor} />
+      <h1 className="text-3xl font-bold tracking-tight">Hola, {profile.displayName}</h1>
+      <p className="mt-6 max-w-[34ch] text-muted">Aquí irán tus misiones de hoy.</p>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link href="/hello" className="btn-neu inline-flex h-12 items-center px-6 text-sm font-medium">
+          Editar mis datos
+        </Link>
+        <form action="/auth/signout" method="post">
+          <button type="submit" className="btn-neu h-12 px-6 text-sm font-medium">
+            Cerrar sesión
+          </button>
+        </form>
+      </div>
+    </>
+  )
+}
+
+export default function HomePage() {
+  return (
+    <main className="flex min-h-dvh flex-col px-6 pt-6">
+      <header className="flex items-center justify-between">
+        <span className="text-xl font-bold tracking-tight">Demo Tracklist</span>
+        <ThemeToggle />
+      </header>
+      <div className="mt-3 flex justify-end">
+        <Link href="/avatar" className="btn-neu inline-flex h-10 items-center px-4 text-sm font-medium">
+          Personalizar mi avatar
+        </Link>
+      </div>
+      <section className="flex flex-1 flex-col justify-center">
+        <Suspense fallback={null}>
+          <Welcome />
+        </Suspense>
+      </section>
+    </main>
+  )
+}
