@@ -132,10 +132,62 @@ describe('meal slots and available actions', () => {
   test('wake-up first, then the rest', () => {
     const base = { now: at('07:00'), schedule: DEFAULT_SCHEDULE }
     expect(availableActions({ ...base, done: done() })).toEqual(['despertar'])
-    expect(availableActions({ ...base, done: done('despertar') })).toEqual(['banar', 'desayuno', 'almuerzo', 'cena'])
+    expect(availableActions({ ...base, done: done('despertar') })).toEqual([
+      'banar',
+      'desayuno',
+      'almuerzo',
+      'cena',
+      'estudiar',
+    ])
   })
   test('exercise only appears when enabled', () => {
     const on: Schedule = { ...DEFAULT_SCHEDULE, exerciseEnabled: true }
     expect(availableActions({ now: at('07:00'), schedule: on, done: done('despertar') })).toContain('ejercicio')
+  })
+})
+
+describe('new traits', () => {
+  test('study puts the glasses on', () => {
+    expect(derive('10:00', done('despertar')).glasses).toBe(false)
+    expect(derive('10:00', done('despertar', 'estudiar')).glasses).toBe(true)
+  })
+  test('flies buzz around the avatar from wake-up until the shower', () => {
+    expect(derive('06:00').flies).toBe(true)
+    expect(derive('10:00', done('despertar')).flies).toBe(true)
+    expect(derive('10:00', done('despertar', 'banar')).flies).toBe(false)
+  })
+  test('the shower makes the avatar shine', () => {
+    expect(derive('10:00', done('despertar')).shine).toBe(false)
+    expect(derive('10:00', done('despertar', 'banar')).shine).toBe(true)
+  })
+  test('the antifaz sits on the forehead asleep, in the hair when messy, and over the eyes when clean', () => {
+    expect(derive('23:00').mask).toBe('frente')
+    expect(derive('07:00', done('despertar')).mask).toBe('cabello')
+    expect(derive('07:00', done('despertar', 'banar')).mask).toBe('puesta')
+  })
+  test('while asleep there are no glasses, flies or shine', () => {
+    expect(derive('23:00', done('despertar', 'banar', 'estudiar'))).toMatchObject({
+      glasses: false,
+      flies: false,
+      shine: false,
+    })
+  })
+})
+
+describe('actions combine freely', () => {
+  const on: Schedule = { ...DEFAULT_SCHEDULE, exerciseEnabled: true }
+  const optional: ActionId[] = ['banar', 'estudiar', 'ejercicio']
+  // Every one of the 8 combinations of shower, study and exercise.
+  const combos = Array.from({ length: 8 }, (_, i) => optional.filter((_, bit) => i & (1 << bit)))
+
+  test.each(combos)('each trait only follows its own action: %j', (...picked) => {
+    const d = done('despertar', ...(picked as ActionId[]))
+    const a = derive('10:00', d, on)
+    expect(a.hair).toBe(d.has('banar') ? 'peinado' : 'despeinado')
+    expect(a.flies).toBe(!d.has('banar'))
+    expect(a.shine).toBe(d.has('banar'))
+    expect(a.glasses).toBe(d.has('estudiar'))
+    expect(a.body).toBe(d.has('ejercicio') ? 'musculoso' : 'debil')
+    expect(a.face).toBe('despierto')
   })
 })

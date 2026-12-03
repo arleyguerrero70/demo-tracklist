@@ -1,7 +1,7 @@
 // Pure rules that turn "what time is it" and "what did the person confirm today"
 // into how the avatar looks. No UI and no database here, so it is easy to test.
 
-export const ACTION_IDS = ['despertar', 'banar', 'desayuno', 'almuerzo', 'cena', 'ejercicio'] as const
+export const ACTION_IDS = ['despertar', 'banar', 'desayuno', 'almuerzo', 'cena', 'estudiar', 'ejercicio'] as const
 export type ActionId = (typeof ACTION_IDS)[number]
 export type MealId = 'desayuno' | 'almuerzo' | 'cena'
 
@@ -69,6 +69,11 @@ export type AvatarState = {
   breath: 'mala' | 'buena'
   belly: 'tripas' | 'satisfecho'
   body: 'debil' | 'normal' | 'musculoso'
+  glasses: boolean
+  flies: boolean
+  shine: boolean
+  // Where the antifaz is: on the forehead (asleep), pushed into messy hair, or over the eyes.
+  mask: 'frente' | 'cabello' | 'puesta'
   meals: MealSlot[]
 }
 
@@ -104,6 +109,10 @@ export function deriveAvatar({ now, schedule, done }: AvatarInput): AvatarState 
     breath: clean ? 'buena' : 'mala',
     belly: !asleep && hungry ? 'tripas' : 'satisfecho',
     body,
+    glasses: !asleep && done.has('estudiar'),
+    flies: !asleep && !clean,
+    shine: !asleep && clean,
+    mask: asleep ? 'frente' : clean ? 'puesta' : 'cabello',
     meals,
   }
 }
