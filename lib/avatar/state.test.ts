@@ -106,12 +106,14 @@ describe('exercise', () => {
 })
 
 describe('asleep', () => {
-  test('keeps what the day left: a clean avatar sleeps clean', () => {
-    expect(derive('22:30', done('despertar', 'banar'))).toMatchObject({
+  test('always sleeps tidy: neat hair, no eye gunk, no bad breath', () => {
+    expect(derive('22:30', done())).toMatchObject({
       face: 'dormido',
       hair: 'peinado',
       eyeGunk: false,
+      breath: 'buena',
     })
+    expect(derive('05:59', done('despertar'))).toMatchObject({ hair: 'peinado', eyeGunk: false, breath: 'buena' })
   })
 })
 

@@ -91,7 +91,8 @@ export function deriveAvatar({ now, schedule, done }: AvatarInput): AvatarState 
   const firstUndone = meals.findIndex((meal) => meal.status !== 'hecha')
   const hungry = firstUndone !== -1 && (firstUndone === 0 || meals[firstUndone].status === 'vencida')
 
-  const clean = done.has('banar')
+  // While asleep the avatar is always tidy; the morning mess starts when the day does.
+  const clean = asleep || done.has('banar')
   const body = !schedule.exerciseEnabled ? 'normal' : done.has('ejercicio') ? 'musculoso' : 'debil'
 
   return {
