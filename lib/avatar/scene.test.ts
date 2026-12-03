@@ -30,3 +30,14 @@ describe('sceneMarkup', () => {
     }
   })
 })
+
+describe('scene animation hooks', () => {
+  test('the standing hero breathes, the sleeper breathes and Zzz floats, curtains sway', () => {
+    const up = sceneMarkup('masculino', colors, at('2026-12-03T10:00:00-05:00'))
+    expect(up).toContain('anim-bob')
+    expect(up).toContain('anim-sway')
+    const down = sceneMarkup('masculino', colors, at('2026-12-03T04:00:00-05:00'))
+    expect(down).toContain('anim-breathe')
+    expect(down).toContain('anim-zzz')
+  })
+})

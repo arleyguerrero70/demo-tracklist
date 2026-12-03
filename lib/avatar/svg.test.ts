@@ -50,3 +50,18 @@ describe('heroMarkup', () => {
     expect(heroMarkup('masculino', c, PREVIEW_MORNING)).toContain('stroke-dasharray')
   })
 })
+
+describe('animation hooks', () => {
+  const c = heroColors(settings(), 'azul')
+  test('the morning look has moving flies and smell, the ready look has twinkling sparkles', () => {
+    const morning = heroMarkup('masculino', c, PREVIEW_MORNING)
+    expect(morning).toContain('anim-fly')
+    expect(morning).toContain('anim-wave')
+    expect(heroMarkup('masculino', c, PREVIEW_READY)).toContain('anim-twinkle')
+  })
+
+  test('an awake hero blinks, a sleeping one does not', () => {
+    expect(heroMarkup('masculino', c, PREVIEW_READY)).toContain('anim-blink')
+    expect(heroMarkup('masculino', c, { ...PREVIEW_READY, face: 'dormido' })).not.toContain('anim-blink')
+  })
+})

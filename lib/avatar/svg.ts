@@ -11,10 +11,10 @@ const limb = (d: string, w: number, c: string) =>
   `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
 
 const spark = (x: number, y: number, s = 1) =>
-  `<path d="M${x} ${y - 9 * s} l${3 * s} ${7 * s} l${7 * s} ${2 * s} l${-7 * s} ${3 * s} l${-3 * s} ${7 * s} l${-3 * s} ${-7 * s} l${-7 * s} ${-3 * s} l${7 * s} ${-2 * s}Z" fill="#fff" stroke="#6ec6e8" stroke-width="2"/>`
+  `<path class="anim-twinkle" d="M${x} ${y - 9 * s} l${3 * s} ${7 * s} l${7 * s} ${2 * s} l${-7 * s} ${3 * s} l${-3 * s} ${7 * s} l${-3 * s} ${-7 * s} l${-7 * s} ${-3 * s} l${7 * s} ${-2 * s}Z" fill="#fff" stroke="#6ec6e8" stroke-width="2"/>`
 
-const fly = (x: number, y: number, r: number) =>
-  `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse cx="-4" cy="-4" rx="5" ry="3" fill="#fff" stroke="${O}" stroke-width="1.5"/><ellipse cx="4" cy="-4" rx="5" ry="3" fill="#fff" stroke="${O}" stroke-width="1.5"/><ellipse cx="0" cy="1" rx="3.5" ry="4.5" fill="${O}"/></g>`
+const fly = (x: number, y: number, r: number, i = 0) =>
+  `<g class="anim-fly anim-d${i}"><g transform="translate(${x} ${y}) rotate(${r})"><ellipse cx="-4" cy="-4" rx="5" ry="3" fill="#fff" stroke="${O}" stroke-width="1.5"/><ellipse cx="4" cy="-4" rx="5" ry="3" fill="#fff" stroke="${O}" stroke-width="1.5"/><ellipse cx="0" cy="1" rx="3.5" ry="4.5" fill="${O}"/></g></g>`
 
 const glass = (cy: number) =>
   `<circle cx="76" cy="${cy}" r="18" fill="#fff" fill-opacity=".3" stroke="${O}" stroke-width="3.5"/><circle cx="124" cy="${cy}" r="18" fill="#fff" fill-opacity=".3" stroke="${O}" stroke-width="3.5"/><path d="M94 ${cy} H106 M58 ${cy - 2} L48 ${cy - 6} M142 ${cy - 2} L152 ${cy - 6}" stroke="${O}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
@@ -97,8 +97,8 @@ function head(hero: Hero, c: HeroColors, look: AvatarLook): string {
         ? `<path d="M86 122 Q100 117 114 122" stroke="${O}" stroke-width="4" fill="none" stroke-linecap="round"/>`
         : `<path d="M88 118 Q100 128 112 118" stroke="${O}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
     if (look.eyeGunk) g += `<circle cx="58" cy="106" r="3.5" fill="#e8d56a" stroke="${O}" stroke-width="1.5"/><circle cx="142" cy="106" r="3.5" fill="#e8d56a" stroke="${O}" stroke-width="1.5"/>`
-    if (look.breath === 'mala') g += `<path d="M124 132 q8 -6 0 -12 q-8 -6 0 -12 M134 134 q9 -6 0 -13 q-9 -6 0 -13 M144 130 q8 -5 0 -11" stroke="#7cb342" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
-    if (look.flies) g += fly(34, 50, -20) + fly(168, 36, 15) + fly(160, 150, -10) + `<path d="M34 58 q-8 10 4 18 M168 44 q10 8 0 16" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>`
+    if (look.breath === 'mala') g += `<path class="anim-wave" d="M124 132 q8 -6 0 -12 q-8 -6 0 -12 M134 134 q9 -6 0 -13 q-9 -6 0 -13 M144 130 q8 -5 0 -11" stroke="#7cb342" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+    if (look.flies) g += fly(34, 50, -20, 0) + fly(168, 36, 15, 1) + fly(160, 150, -10, 2) + `<path d="M34 58 q-8 10 4 18 M168 44 q10 8 0 16" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>`
     if (look.glasses) g += glass(94)
     return g
   }
@@ -108,7 +108,7 @@ function head(hero: Hero, c: HeroColors, look: AvatarLook): string {
   g += `<rect x="50" y="68" width="100" height="28" rx="14" fill="${c.mask}" stroke="${O}" stroke-width="3.5"/>`
   g +=
     look.face === 'despierto'
-      ? `<path d="M60 74 L93 80 L91 91 L63 88Z M140 74 L107 80 L109 91 L137 88Z" fill="#fff"/><circle cx="79" cy="84" r="3.2" fill="${O}"/><circle cx="121" cy="84" r="3.2" fill="${O}"/>`
+      ? `<path d="M60 74 L93 80 L91 91 L63 88Z M140 74 L107 80 L109 91 L137 88Z" fill="#fff"/><circle class="anim-blink" cx="79" cy="84" r="3.2" fill="${O}"/><circle class="anim-blink" cx="121" cy="84" r="3.2" fill="${O}"/>`
       : `<path d="M62 82 L92 84 L90 90 L64 88Z M138 82 L108 84 L110 90 L136 88Z" fill="#fff"/>`
   if (fem) g += `<path d="M52 72 l-8 -6 M52 80 l-9 -1 M148 72 l8 -6 M148 80 l9 -1" stroke="${O}" stroke-width="3" stroke-linecap="round"/>`
   g += strong

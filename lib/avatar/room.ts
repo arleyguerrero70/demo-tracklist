@@ -20,9 +20,11 @@ function decor(tidy: boolean): string {
   let g = ''
   // window and curtains
   g += R(250, 40, 90, 80, '#e8f4fb') + L('M295 40 V120 M250 80 H340')
+  g += `<g class="anim-sway">`
   g += tidy
     ? P('M240 36 Q252 80 244 126 L262 126 Q262 80 262 36Z', '#f08aa8') + P('M350 36 Q338 80 346 126 L328 126 Q328 80 328 36Z', '#f08aa8')
     : P('M240 36 Q258 70 238 110 L256 128 Q272 80 262 36Z', '#f08aa8') + P('M350 36 Q330 60 348 100 L330 124 Q320 70 328 36Z', '#f08aa8')
+  g += '</g>'
   // picture
   g += tidy
     ? R(120, 48, 56, 42, '#f3d27a') + L('M126 82 L142 66 L152 76 L162 62 L170 82')

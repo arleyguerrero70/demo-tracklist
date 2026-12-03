@@ -260,3 +260,37 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .switch, .switch-knob { transition: none; }
 }
+
+/* Life for the avatar and the room (SVG parts tagged with these classes in lib/avatar).
+   Everything is slow and small, and it all stops for people who ask for less motion. */
+.anim-bob, .anim-breathe, .anim-sway, .anim-blink, .anim-twinkle, .anim-fly, .anim-wave, .anim-zzz {
+  transform-box: fill-box;
+}
+.anim-bob { transform-origin: 50% 100%; animation: bob 3.2s ease-in-out infinite; }
+.anim-breathe { transform-origin: 50% 100%; animation: breathe 3.6s ease-in-out infinite; }
+.anim-sway { transform-origin: 50% 0%; animation: sway 6s ease-in-out infinite; }
+.anim-blink { transform-origin: 50% 50%; animation: blink 4.5s infinite; }
+.anim-twinkle { transform-origin: 50% 50%; animation: twinkle 2.2s ease-in-out infinite; }
+.anim-fly { animation: buzz 1.8s ease-in-out infinite; }
+.anim-d1 { animation-delay: -0.6s; }
+.anim-d2 { animation-delay: -1.2s; }
+.anim-wave { animation: wave 1.6s ease-in-out infinite; }
+.anim-zzz { animation: zzz 3s ease-in-out infinite; }
+
+@keyframes bob { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, 0.985); } }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04, 1.06); } }
+@keyframes sway { 0%, 100% { transform: skewX(0deg); } 50% { transform: skewX(2.5deg); } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes twinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.6); opacity: 0.55; } }
+@keyframes buzz {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(7px, -5px); }
+  50% { transform: translate(-3px, -9px); }
+  75% { transform: translate(-8px, 3px); }
+}
+@keyframes wave { 0%, 100% { transform: translateY(0); opacity: 1; } 50% { transform: translateY(-4px); opacity: 0.6; } }
+@keyframes zzz { 0% { transform: translate(0, 4px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(8px, -12px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-bob, .anim-breathe, .anim-sway, .anim-blink, .anim-twinkle, .anim-fly, .anim-wave, .anim-zzz { animation: none; }
+}
