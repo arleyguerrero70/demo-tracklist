@@ -6,6 +6,8 @@ import { RoomScene } from '@/components/avatar/RoomScene'
 import { HomeSkeleton } from '@/components/HomeSkeleton'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { getCurrentUser } from '@/lib/auth/session'
+import { getDoneActions } from '@/lib/actions/repository'
+import { currentDayKey } from '@/lib/actions/today'
 import { getAvatar } from '@/lib/avatar/repository'
 import { heroColors } from '@/lib/avatar/look'
 import { defaultAvatarSettings } from '@/lib/avatar/settings'
@@ -24,9 +26,10 @@ async function Welcome() {
   if (!profile) redirect('/hello')
 
   const settings = (await getAvatar(supabase, user.id)) ?? defaultAvatarSettings(profile.gender)
-  // Until the daily confirm buttons exist nothing is marked as done, so this shows the
-  // day as the clock alone sets it (asleep at night, a messy morning after waking).
-  const state = deriveAvatar({ now: new Date(), schedule: DEFAULT_SCHEDULE, done: new Set() })
+  // The avatar follows the clock and what the person confirmed today.
+  const now = new Date()
+  const done = await getDoneActions(supabase, user.id, currentDayKey(now))
+  const state = deriveAvatar({ now, schedule: DEFAULT_SCHEDULE, done })
 
   return (
     <>
@@ -39,8 +42,11 @@ async function Welcome() {
       />
       <div className="mt-6" />
       <h1 className="text-3xl font-bold tracking-tight">Hola, {profile.displayName}</h1>
-      <p className="mt-6 max-w-[34ch] text-muted">Aquí irán tus misiones de hoy.</p>
+      <p className="mt-6 max-w-[34ch] text-muted">Confirma lo mínimo del día en «Tareas de hoy» y mira cómo cambia tu avatar.</p>
       <div className="mt-8 flex flex-wrap gap-3">
+        <Link href="/hoy" className="btn-primary inline-flex h-12 items-center px-6 text-sm font-semibold">
+          Tareas de hoy
+        </Link>
         <Link href="/hello" className="btn-neu inline-flex h-12 items-center px-6 text-sm font-medium">
           Editar mis datos
         </Link>
@@ -56,7 +62,7 @@ async function Welcome() {
 
 export default function HomePage() {
   return (
-    <main className="flex min-h-dvh flex-col px-6 pt-6">
+    <main className="mx-auto flex min-h-dvh w-full max-w-[720px] flex-col px-6 pt-6">
       <header className="flex items-center justify-between">
         <span className="text-xl font-bold tracking-tight">Demo Tracklist</span>
         <ThemeToggle />

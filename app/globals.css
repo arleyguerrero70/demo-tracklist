@@ -219,3 +219,43 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
 }
+
+/* Raised card for lists (the "Today Tasks" panel). */
+.neu-card {
+  background: var(--bg);
+  box-shadow: -6px -6px 14px var(--neu-light), 6px 6px 14px var(--neu-dark);
+}
+
+/* Switch: off uses the person's main colour, on turns green. The knob shows ✕ / ✓ so
+   the state never depends on colour alone. */
+.switch {
+  display: flex;
+  align-items: center;
+  width: 3.75rem;
+  height: 2.25rem;
+  padding: 0.2rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: linear-gradient(172deg, var(--primary-from) 2%, var(--primary-to) 115%);
+  box-shadow: inset 2px 2px 6px rgb(0 0 0 / 0.25);
+  transition: background 0.2s ease;
+}
+.switch-knob {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 50%;
+  background: #e9ecf2;
+  color: #5a6072;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+  transition: transform 0.2s ease;
+}
+.switch-on { background: #1f9d45; }
+.switch-on .switch-knob { transform: translateX(1.5rem); color: #1f9d45; }
+.switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .switch, .switch-knob { transition: none; }
+}
