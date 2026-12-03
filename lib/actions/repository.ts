@@ -26,3 +26,20 @@ export async function setActionDone(
     : await supabase.from('daily_actions').delete().eq('user_id', userId).eq('day', day).eq('action', action)
   return { error: error ? new Error(error.message) : null }
 }
+
+export async function getActionOrder(supabase: SupabaseClient, userId: string): Promise<string[] | null> {
+  const { data, error } = await supabase.from('action_order').select('ids').eq('user_id', userId).maybeSingle<{ ids: string[] }>()
+  if (error) throw error
+  return data?.ids ?? null
+}
+
+export async function saveActionOrder(
+  supabase: SupabaseClient,
+  userId: string,
+  ids: ActionId[],
+): Promise<{ error: Error | null }> {
+  const { error } = await supabase
+    .from('action_order')
+    .upsert({ user_id: userId, ids, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+  return { error: error ? new Error(error.message) : null }
+}
