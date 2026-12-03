@@ -238,7 +238,8 @@ body {
   border-radius: 999px;
   background: linear-gradient(172deg, var(--primary-from) 2%, var(--primary-to) 115%);
   box-shadow: inset 2px 2px 6px rgb(0 0 0 / 0.25);
-  transition: background 0.2s ease;
+  transition: background 0.12s ease;
+  touch-action: manipulation;
 }
 .switch-knob {
   display: grid;
@@ -251,7 +252,7 @@ body {
   font-size: 0.8rem;
   font-weight: 700;
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
-  transition: transform 0.2s ease;
+  transition: transform 0.12s ease;
 }
 .switch-on { background: #1f9d45; }
 .switch-on .switch-knob { transform: translateX(1.5rem); color: #1f9d45; }

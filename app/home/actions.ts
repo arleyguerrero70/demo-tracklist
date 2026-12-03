@@ -19,6 +19,5 @@ export async function toggleActionAction(formData: FormData): Promise<void> {
 
   const supabase = await createClient()
   await setActionDone(supabase, user.id, currentDayKey(new Date()), action, formData.get('done') === 'true')
-  revalidatePath('/hoy')
   revalidatePath('/home')
 }

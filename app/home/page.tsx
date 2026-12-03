@@ -2,18 +2,19 @@ import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { AccentSync } from '@/components/AccentSync'
-import { RoomScene } from '@/components/avatar/RoomScene'
 import { HomeSkeleton } from '@/components/HomeSkeleton'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { getCurrentUser } from '@/lib/auth/session'
+import { visibleActions } from '@/lib/actions/catalog'
 import { getDoneActions } from '@/lib/actions/repository'
 import { currentDayKey } from '@/lib/actions/today'
+import { getCurrentUser } from '@/lib/auth/session'
 import { getAvatar } from '@/lib/avatar/repository'
 import { heroColors } from '@/lib/avatar/look'
 import { defaultAvatarSettings } from '@/lib/avatar/settings'
-import { DEFAULT_SCHEDULE, deriveAvatar } from '@/lib/avatar/state'
+import { DEFAULT_SCHEDULE } from '@/lib/avatar/state'
 import { getProfile } from '@/lib/profile/repository'
 import { createClient } from '@/lib/supabase/server'
+import { HomeLive } from './HomeLive'
 
 // Needs the session and the profile (runtime data), so it lives inside <Suspense>.
 // Someone without a profile yet goes to /hello first.
@@ -26,27 +27,21 @@ async function Welcome() {
   if (!profile) redirect('/hello')
 
   const settings = (await getAvatar(supabase, user.id)) ?? defaultAvatarSettings(profile.gender)
-  // The avatar follows the clock and what the person confirmed today.
   const now = new Date()
   const done = await getDoneActions(supabase, user.id, currentDayKey(now))
-  const state = deriveAvatar({ now, schedule: DEFAULT_SCHEDULE, done })
 
   return (
     <>
       <AccentSync accent={profile.primaryColor} />
-      <RoomScene
+      <HomeLive
         hero={settings.hero}
         colors={heroColors(settings, profile.primaryColor)}
-        state={state}
-        label={state.phase === 'dormido' ? 'Tu avatar duerme en su cama' : 'Tu avatar en su habitación'}
+        nowIso={now.toISOString()}
+        initialDone={[...done]}
+        actions={visibleActions(DEFAULT_SCHEDULE)}
       />
-      <div className="mt-6" />
-      <h1 className="text-3xl font-bold tracking-tight">Hola, {profile.displayName}</h1>
-      <p className="mt-6 max-w-[34ch] text-muted">Confirma lo mínimo del día en «Tareas de hoy» y mira cómo cambia tu avatar.</p>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/hoy" className="btn-primary inline-flex h-12 items-center px-6 text-sm font-semibold">
-          Tareas de hoy
-        </Link>
+      <h1 className="mt-10 text-2xl font-bold tracking-tight">Hola, {profile.displayName}</h1>
+      <div className="mt-4 flex flex-wrap gap-3 pb-10">
         <Link href="/hello" className="btn-neu inline-flex h-12 items-center px-6 text-sm font-medium">
           Editar mis datos
         </Link>
@@ -72,7 +67,7 @@ export default function HomePage() {
           Personalizar mi avatar
         </Link>
       </div>
-      <section className="flex flex-1 flex-col justify-center pb-8">
+      <section className="flex flex-1 flex-col">
         <Suspense fallback={<HomeSkeleton />}>
           <Welcome />
         </Suspense>
