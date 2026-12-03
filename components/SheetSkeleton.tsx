@@ -1,9 +1,7 @@
 // What the bottom sheet looks like while its data loads, so the page does not show an
 // empty panel and then jump. The shapes follow the real forms (/hello and /avatar).
 
-function Bone({ className }: { className: string }) {
-  return <div className={`skeleton ${className}`} aria-hidden="true" />
-}
+import { Skeleton as Bone } from '@/components/Skeleton'
 
 function TitleBlock() {
   return (
