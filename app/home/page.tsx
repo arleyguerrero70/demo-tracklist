@@ -2,8 +2,14 @@ import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { AccentSync } from '@/components/AccentSync'
+import { RoomScene } from '@/components/avatar/RoomScene'
+import { HomeSkeleton } from '@/components/HomeSkeleton'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { getCurrentUser } from '@/lib/auth/session'
+import { getAvatar } from '@/lib/avatar/repository'
+import { heroColors } from '@/lib/avatar/look'
+import { defaultAvatarSettings } from '@/lib/avatar/settings'
+import { DEFAULT_SCHEDULE, deriveAvatar } from '@/lib/avatar/state'
 import { getProfile } from '@/lib/profile/repository'
 import { createClient } from '@/lib/supabase/server'
 
@@ -17,9 +23,21 @@ async function Welcome() {
   const profile = await getProfile(supabase, user.id)
   if (!profile) redirect('/hello')
 
+  const settings = (await getAvatar(supabase, user.id)) ?? defaultAvatarSettings(profile.gender)
+  // Until the daily confirm buttons exist nothing is marked as done, so this shows the
+  // day as the clock alone sets it (asleep at night, a messy morning after waking).
+  const state = deriveAvatar({ now: new Date(), schedule: DEFAULT_SCHEDULE, done: new Set() })
+
   return (
     <>
       <AccentSync accent={profile.primaryColor} />
+      <RoomScene
+        hero={settings.hero}
+        colors={heroColors(settings, profile.primaryColor)}
+        state={state}
+        label={state.phase === 'dormido' ? 'Tu avatar duerme en su cama' : 'Tu avatar en su habitación'}
+      />
+      <div className="mt-6" />
       <h1 className="text-3xl font-bold tracking-tight">Hola, {profile.displayName}</h1>
       <p className="mt-6 max-w-[34ch] text-muted">Aquí irán tus misiones de hoy.</p>
       <div className="mt-8 flex flex-wrap gap-3">
@@ -48,8 +66,8 @@ export default function HomePage() {
           Personalizar mi avatar
         </Link>
       </div>
-      <section className="flex flex-1 flex-col justify-center">
-        <Suspense fallback={null}>
+      <section className="flex flex-1 flex-col justify-center pb-8">
+        <Suspense fallback={<HomeSkeleton />}>
           <Welcome />
         </Suspense>
       </section>
