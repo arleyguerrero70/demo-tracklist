@@ -1,13 +1,14 @@
 'use client'
 
-import { startTransition, useOptimistic } from 'react'
+import { startTransition, useOptimistic, useState } from 'react'
 import { RoomScene } from '@/components/avatar/RoomScene'
 import { ACTION_LABELS } from '@/lib/actions/catalog'
 import { applyToggle } from '@/lib/actions/done'
+import { moveAction } from '@/lib/actions/order'
 import type { HeroColors } from '@/lib/avatar/look'
 import type { Hero } from '@/lib/avatar/settings'
 import { DEFAULT_SCHEDULE, deriveAvatar, type ActionId } from '@/lib/avatar/state'
-import { toggleActionAction } from './actions'
+import { saveOrderAction, toggleActionAction } from './actions'
 
 // The scene stays pinned at the top while the list scrolls under it, so the person
 // always sees the hero react. Flipping a switch updates the screen at once (optimistic)
@@ -17,7 +18,7 @@ export function HomeLive({
   colors,
   nowIso,
   initialDone,
-  actions,
+  actions: initialOrder,
 }: {
   hero: Hero
   colors: HeroColors
@@ -25,6 +26,9 @@ export function HomeLive({
   initialDone: ActionId[]
   actions: ActionId[]
 }) {
+  const [order, setOrder] = useState(initialOrder)
+  const [editing, setEditing] = useState(false)
+  const actions = order
   const [done, setOptimistic] = useOptimistic(
     initialDone,
     (current, change: { id: ActionId; value: boolean }) => applyToggle(current, change.id, change.value),
@@ -33,6 +37,17 @@ export function HomeLive({
   // A new look (not a new minute) remounts the scene so it eases in.
   const lookKey = JSON.stringify(state, (key, value) => (key === 'dayKey' || key === 'meals' ? undefined : value))
   const count = actions.filter((id) => done.includes(id)).length
+
+  // Moves apply on screen at once; the server keeps the latest order in the background.
+  function move(id: ActionId, direction: -1 | 1) {
+    const next = moveAction(order, id, direction)
+    setOrder(next)
+    startTransition(async () => {
+      const form = new FormData()
+      form.set('order', next.join(','))
+      await saveOrderAction(form)
+    })
+  }
 
   function flip(id: ActionId) {
     const value = !done.includes(id)
@@ -58,12 +73,24 @@ export function HomeLive({
         </div>
       </div>
 
-      <h2 className="mt-4 text-xl font-bold tracking-tight">Tareas de hoy</h2>
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <h2 className="text-xl font-bold tracking-tight">Tareas de hoy</h2>
+        <button
+          type="button"
+          onClick={() => setEditing((v) => !v)}
+          aria-pressed={editing}
+          className="btn-neu h-10 px-4 text-sm font-medium"
+        >
+          {editing ? 'Listo' : 'Ordenar'}
+        </button>
+      </div>
       <p className="mt-1 text-sm text-muted">
-        {count} de {actions.length} hechas. Sin culpas: mañana se vuelve a empezar.
+        {editing
+          ? 'Usa las flechas para poner tus tareas en el orden de tu día.'
+          : `${count} de ${actions.length} hechas. Sin culpas: mañana se vuelve a empezar.`}
       </p>
       <ul className="neu-card mt-4 divide-y divide-[color:color-mix(in_srgb,var(--text)_10%,transparent)] rounded-3xl px-5 py-2">
-        {actions.map((id) => {
+        {actions.map((id, index) => {
           const isDone = done.includes(id)
           const { title, hint } = ACTION_LABELS[id]
           return (
@@ -73,16 +100,39 @@ export function HomeLive({
                 <p className={`task-title text-lg font-semibold ${isDone ? 'text-muted line-through' : ''}`}>{title}</p>
                 <p className="truncate text-xs text-muted">{hint}</p>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={isDone}
-                aria-label={title}
-                onClick={() => flip(id)}
-                className={`switch ${isDone ? 'switch-on' : ''}`}
-              >
-                <span className="switch-knob" aria-hidden="true">{isDone ? '✓' : '✕'}</span>
-              </button>
+              {editing ? (
+                <div className="flex shrink-0 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => move(id, -1)}
+                    disabled={index === 0}
+                    aria-label={`Subir ${title}`}
+                    className="btn-neu grid size-10 place-items-center disabled:opacity-30"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => move(id, 1)}
+                    disabled={index === actions.length - 1}
+                    aria-label={`Bajar ${title}`}
+                    className="btn-neu grid size-10 place-items-center disabled:opacity-30"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={isDone}
+                  aria-label={title}
+                  onClick={() => flip(id)}
+                  className={`switch ${isDone ? 'switch-on' : ''}`}
+                >
+                  <span className="switch-knob" aria-hidden="true">{isDone ? '✓' : '✕'}</span>
+                </button>
+              )}
             </li>
           )
         })}

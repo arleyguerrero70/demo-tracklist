@@ -5,7 +5,8 @@ import { AppMenu } from '@/components/AppMenu'
 import { HomeSkeleton } from '@/components/HomeSkeleton'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { visibleActions } from '@/lib/actions/catalog'
-import { getDoneActions } from '@/lib/actions/repository'
+import { normalizeOrder } from '@/lib/actions/order'
+import { getActionOrder, getDoneActions } from '@/lib/actions/repository'
 import { currentDayKey } from '@/lib/actions/today'
 import { getCurrentUser } from '@/lib/auth/session'
 import { getAvatar } from '@/lib/avatar/repository'
@@ -28,7 +29,10 @@ async function Welcome() {
 
   const settings = (await getAvatar(supabase, user.id)) ?? defaultAvatarSettings(profile.gender)
   const now = new Date()
-  const done = await getDoneActions(supabase, user.id, currentDayKey(now))
+  const [done, savedOrder] = await Promise.all([
+    getDoneActions(supabase, user.id, currentDayKey(now)),
+    getActionOrder(supabase, user.id),
+  ])
 
   return (
     <>
@@ -39,7 +43,7 @@ async function Welcome() {
         colors={heroColors(settings, profile.primaryColor)}
         nowIso={now.toISOString()}
         initialDone={[...done]}
-        actions={visibleActions(DEFAULT_SCHEDULE)}
+        actions={normalizeOrder(savedOrder, visibleActions(DEFAULT_SCHEDULE))}
       />
     </>
   )
