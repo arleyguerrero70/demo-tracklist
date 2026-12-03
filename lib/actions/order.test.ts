@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { ACTION_IDS } from '@/lib/avatar/state'
-import { moveAction, normalizeOrder } from './order'
+import { moveTo, normalizeOrder } from './order'
 
 const visible = [...ACTION_IDS]
 
@@ -23,15 +23,14 @@ describe('normalizeOrder', () => {
   })
 })
 
-describe('moveAction', () => {
-  test('moves one step up or down', () => {
-    expect(moveAction(['banar', 'cena', 'estudiar'], 'cena', -1)).toEqual(['cena', 'banar', 'estudiar'])
-    expect(moveAction(['banar', 'cena', 'estudiar'], 'cena', 1)).toEqual(['banar', 'estudiar', 'cena'])
+describe('moveTo (drag and drop)', () => {
+  test('puts the dragged action where the target was', () => {
+    expect(moveTo(['banar', 'cena', 'estudiar'], 'banar', 'estudiar')).toEqual(['cena', 'estudiar', 'banar'])
+    expect(moveTo(['banar', 'cena', 'estudiar'], 'estudiar', 'banar')).toEqual(['estudiar', 'banar', 'cena'])
   })
 
-  test('does nothing at the ends or for an unknown action', () => {
-    expect(moveAction(['banar', 'cena'], 'banar', -1)).toEqual(['banar', 'cena'])
-    expect(moveAction(['banar', 'cena'], 'cena', 1)).toEqual(['banar', 'cena'])
-    expect(moveAction(['banar', 'cena'], 'estudiar', 1)).toEqual(['banar', 'cena'])
+  test('does nothing when dropped on itself or on an unknown action', () => {
+    expect(moveTo(['banar', 'cena'], 'banar', 'banar')).toEqual(['banar', 'cena'])
+    expect(moveTo(['banar', 'cena'], 'banar', 'estudiar')).toEqual(['banar', 'cena'])
   })
 })

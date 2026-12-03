@@ -68,7 +68,7 @@ describe('morning', () => {
 describe('exercise', () => {
   const on: Schedule = { ...DEFAULT_SCHEDULE, exerciseEnabled: true }
   test('stays normal when exercise is not enabled', () => {
-    expect(derive('10:00').body).toBe('normal')
+    expect(derive('10:00', done(), { ...DEFAULT_SCHEDULE, exerciseEnabled: false }).body).toBe('normal')
   })
   test('is weak when enabled and not done, muscular when done', () => {
     expect(derive('10:00', done(), on).body).toBe('debil')
@@ -101,7 +101,7 @@ describe('meal slots and available actions', () => {
     expect(availableActions({ now: at('23:00'), schedule: DEFAULT_SCHEDULE, done: done() })).toEqual([])
   })
   test('wake-up first, then the rest', () => {
-    const base = { now: at('07:00'), schedule: DEFAULT_SCHEDULE }
+    const base = { now: at('07:00'), schedule: { ...DEFAULT_SCHEDULE, exerciseEnabled: false } }
     expect(availableActions({ ...base, done: done() })).toEqual(['despertar'])
     expect(availableActions({ ...base, done: done('despertar') })).toEqual([
       'banar',
@@ -183,4 +183,8 @@ describe('bed and room', () => {
     const tidy = derive('08:00', done('despertar', 'tenderCama', 'ordenarCuarto'))
     expect({ ...tidy, bed: plain.bed, room: plain.room }).toEqual(plain)
   })
+})
+
+test('exercise is part of the default day', () => {
+  expect(DEFAULT_SCHEDULE.exerciseEnabled).toBe(true)
 })

@@ -21,7 +21,7 @@ export const DEFAULT_SCHEDULE: Schedule = {
   wakeTime: '06:00',
   bedTime: '22:00',
   mealTimes: { desayuno: '09:00', almuerzo: '13:30', cena: '19:00' },
-  exerciseEnabled: false,
+  exerciseEnabled: true,
 }
 
 export function parseClock(value: string): number | null {

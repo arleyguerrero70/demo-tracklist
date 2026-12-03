@@ -6,8 +6,10 @@ const at = (hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number)
   return new Date(Date.UTC(2026, 11, 3, h + 5, m))
 }
+// The editor previews a neutral body (no exercise yet), so exercise is off here.
+const NEUTRAL = { ...DEFAULT_SCHEDULE, exerciseEnabled: false }
 const look = (hhmm: string, ...ids: ActionId[]) => {
-  const a = deriveAvatar({ now: at(hhmm), schedule: DEFAULT_SCHEDULE, done: new Set(ids) })
+  const a = deriveAvatar({ now: at(hhmm), schedule: NEUTRAL, done: new Set(ids) })
   return {
     face: a.face,
     hair: a.hair,

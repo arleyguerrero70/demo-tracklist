@@ -14,11 +14,13 @@ export function normalizeOrder(saved: readonly string[] | null, visible: readonl
   return result
 }
 
-export function moveAction(order: readonly ActionId[], id: ActionId, direction: -1 | 1): ActionId[] {
+// Drag and drop: the dragged action takes the place of the one it was dropped on.
+export function moveTo(order: readonly ActionId[], id: ActionId, overId: ActionId): ActionId[] {
   const from = order.indexOf(id)
-  const to = from + direction
-  if (from === -1 || to < 0 || to >= order.length) return [...order]
+  const to = order.indexOf(overId)
+  if (from === -1 || to === -1 || from === to) return [...order]
   const next = [...order]
-  ;[next[from], next[to]] = [next[to], next[from]]
+  next.splice(from, 1)
+  next.splice(to, 0, id)
   return next
 }
