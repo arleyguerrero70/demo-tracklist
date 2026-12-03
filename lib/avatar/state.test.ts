@@ -44,14 +44,13 @@ describe('the day starts at the wake-up time, in the user timezone', () => {
 })
 
 describe('morning', () => {
-  test('at wake-up time: sleepy, messy, eye gunk, bad breath, hungry', () => {
+  test('at wake-up time: sleepy, messy, eye gunk, bad breath', () => {
     expect(derive('06:00')).toMatchObject({
       phase: 'despierto',
       face: 'somnoliento',
       hair: 'despeinado',
       eyeGunk: true,
       breath: 'mala',
-      belly: 'tripas',
     })
   })
   test('confirming wake-up wakes the face but not the hair', () => {
@@ -63,34 +62,6 @@ describe('morning', () => {
       eyeGunk: false,
       breath: 'buena',
     })
-  })
-})
-
-describe('hunger', () => {
-  const woke = ['despertar', 'banar'] as const
-  test('wakes up hungry before breakfast is confirmed', () => {
-    expect(derive('07:00', done(...woke)).belly).toBe('tripas')
-  })
-  test('is satisfied after breakfast until lunch time', () => {
-    expect(derive('09:30', done(...woke, 'desayuno')).belly).toBe('satisfecho')
-    expect(derive('13:29', done(...woke, 'desayuno')).belly).toBe('satisfecho')
-  })
-  test('growls again once lunch time passes without confirming', () => {
-    expect(derive('13:30', done(...woke, 'desayuno')).belly).toBe('tripas')
-  })
-  test('is satisfied again after lunch, and growls at dinner time if not confirmed', () => {
-    const d = done(...woke, 'desayuno', 'almuerzo')
-    expect(derive('15:00', d).belly).toBe('satisfecho')
-    expect(derive('19:00', d).belly).toBe('tripas')
-  })
-  test('stays satisfied after dinner', () => {
-    expect(derive('20:00', done(...woke, 'desayuno', 'almuerzo', 'cena')).belly).toBe('satisfecho')
-  })
-  test('missing breakfast keeps the avatar hungry even after lunch is confirmed', () => {
-    expect(derive('14:00', done(...woke, 'almuerzo')).belly).toBe('tripas')
-  })
-  test('does not growl while asleep', () => {
-    expect(derive('23:00', done()).belly).toBe('satisfecho')
   })
 })
 
@@ -134,6 +105,8 @@ describe('meal slots and available actions', () => {
     expect(availableActions({ ...base, done: done() })).toEqual(['despertar'])
     expect(availableActions({ ...base, done: done('despertar') })).toEqual([
       'banar',
+      'tenderCama',
+      'ordenarCuarto',
       'desayuno',
       'almuerzo',
       'cena',
@@ -189,5 +162,25 @@ describe('actions combine freely', () => {
     expect(a.glasses).toBe(d.has('estudiar'))
     expect(a.body).toBe(d.has('ejercicio') ? 'musculoso' : 'debil')
     expect(a.face).toBe('despierto')
+  })
+})
+
+describe('bed and room', () => {
+  test('the day starts with an unmade bed and a messy room', () => {
+    expect(derive('06:00')).toMatchObject({ bed: 'destendida', room: 'desordenado' })
+  })
+  test('making the bed and tidying the room are independent', () => {
+    const woke = ['despertar'] as const
+    expect(derive('08:00', done(...woke, 'tenderCama'))).toMatchObject({ bed: 'tendida', room: 'desordenado' })
+    expect(derive('08:00', done(...woke, 'ordenarCuarto'))).toMatchObject({ bed: 'destendida', room: 'ordenado' })
+    expect(derive('08:00', done(...woke, 'tenderCama', 'ordenarCuarto'))).toMatchObject({
+      bed: 'tendida',
+      room: 'ordenado',
+    })
+  })
+  test('they do not change how the avatar itself looks', () => {
+    const plain = derive('08:00', done('despertar'))
+    const tidy = derive('08:00', done('despertar', 'tenderCama', 'ordenarCuarto'))
+    expect({ ...tidy, bed: plain.bed, room: plain.room }).toEqual(plain)
   })
 })

@@ -1,7 +1,7 @@
 // Pure rules that turn "what time is it" and "what did the person confirm today"
 // into how the avatar looks. No UI and no database here, so it is easy to test.
 
-export const ACTION_IDS = ['despertar', 'banar', 'desayuno', 'almuerzo', 'cena', 'estudiar', 'ejercicio'] as const
+export const ACTION_IDS = ['despertar', 'banar', 'tenderCama', 'ordenarCuarto', 'desayuno', 'almuerzo', 'cena', 'estudiar', 'ejercicio'] as const
 export type ActionId = (typeof ACTION_IDS)[number]
 export type MealId = 'desayuno' | 'almuerzo' | 'cena'
 
@@ -67,13 +67,14 @@ export type AvatarState = {
   hair: 'despeinado' | 'peinado'
   eyeGunk: boolean
   breath: 'mala' | 'buena'
-  belly: 'tripas' | 'satisfecho'
   body: 'debil' | 'normal' | 'musculoso'
   glasses: boolean
   flies: boolean
   shine: boolean
   // Where the antifaz is: on the forehead (asleep), pushed into messy hair, or over the eyes.
   mask: 'frente' | 'cabello' | 'puesta'
+  bed: 'destendida' | 'tendida'
+  room: 'desordenado' | 'ordenado'
   meals: MealSlot[]
 }
 
@@ -92,10 +93,6 @@ export function deriveAvatar({ now, schedule, done }: AvatarInput): AvatarState 
     return { id, time, status }
   })
 
-  // Hungry from wake-up until breakfast is confirmed; later meals only once their time has passed.
-  const firstUndone = meals.findIndex((meal) => meal.status !== 'hecha')
-  const hungry = firstUndone !== -1 && (firstUndone === 0 || meals[firstUndone].status === 'vencida')
-
   // While asleep the avatar is always tidy; the morning mess starts when the day does.
   const clean = asleep || done.has('banar')
   const body = !schedule.exerciseEnabled ? 'normal' : done.has('ejercicio') ? 'musculoso' : 'debil'
@@ -107,12 +104,13 @@ export function deriveAvatar({ now, schedule, done }: AvatarInput): AvatarState 
     hair: clean ? 'peinado' : 'despeinado',
     eyeGunk: !clean,
     breath: clean ? 'buena' : 'mala',
-    belly: !asleep && hungry ? 'tripas' : 'satisfecho',
     body,
     glasses: !asleep && done.has('estudiar'),
     flies: !asleep && !clean,
     shine: !asleep && clean,
     mask: asleep ? 'frente' : clean ? 'puesta' : 'cabello',
+    bed: done.has('tenderCama') ? 'tendida' : 'destendida',
+    room: done.has('ordenarCuarto') ? 'ordenado' : 'desordenado',
     meals,
   }
 }
