@@ -1,18 +1,67 @@
 'use client'
 
+import {
+  DndContext,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type Modifier,
+} from '@dnd-kit/core'
+import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import { startTransition, useOptimistic, useState } from 'react'
 import { RoomScene } from '@/components/avatar/RoomScene'
-import { ACTION_LABELS } from '@/lib/actions/catalog'
+import { ACTION_LABELS, parseActionId } from '@/lib/actions/catalog'
 import { applyToggle } from '@/lib/actions/done'
-import { moveAction } from '@/lib/actions/order'
+import { moveTo } from '@/lib/actions/order'
 import type { HeroColors } from '@/lib/avatar/look'
 import type { Hero } from '@/lib/avatar/settings'
 import { DEFAULT_SCHEDULE, deriveAvatar, type ActionId } from '@/lib/avatar/state'
 import { saveOrderAction, toggleActionAction } from './actions'
 
+// Rows only move up and down.
+const verticalOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 })
+
+function Task({ id, isDone, onFlip }: { id: ActionId; isDone: boolean; onFlip: () => void }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
+  const { title, hint } = ACTION_LABELS[id]
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={`task-row flex items-center gap-4 py-4 ${isDragging ? 'task-lifted' : ''}`}
+      {...attributes}
+      {...listeners}
+    >
+      <span aria-hidden="true" className="h-10 w-1 shrink-0 rounded-full bg-[var(--primary)]" />
+      <div className="min-w-0 flex-1">
+        <p className={`task-title text-lg font-semibold ${isDone ? 'text-muted line-through' : ''}`}>{title}</p>
+        <p className="truncate text-xs text-muted">{hint}</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={isDone}
+        aria-label={title}
+        onClick={onFlip}
+        // Keyboard users lift a row with Space on the row itself, not on its switch.
+        onKeyDown={(e) => e.stopPropagation()}
+        className={`switch ${isDone ? 'switch-on' : ''}`}
+      >
+        <span className="switch-knob" aria-hidden="true">{isDone ? '✓' : '✕'}</span>
+      </button>
+    </li>
+  )
+}
+
 // The scene stays pinned at the top while the list scrolls under it, so the person
 // always sees the hero react. Flipping a switch updates the screen at once (optimistic)
 // and the server saves it in the background; if saving fails, the switch goes back.
+// Holding a row for a moment (mouse or finger) lets you drag it to a new place.
 export function HomeLive({
   hero,
   colors,
@@ -27,8 +76,6 @@ export function HomeLive({
   actions: ActionId[]
 }) {
   const [order, setOrder] = useState(initialOrder)
-  const [editing, setEditing] = useState(false)
-  const actions = order
   const [done, setOptimistic] = useOptimistic(
     initialDone,
     (current, change: { id: ActionId; value: boolean }) => applyToggle(current, change.id, change.value),
@@ -36,11 +83,20 @@ export function HomeLive({
   const state = deriveAvatar({ now: new Date(nowIso), schedule: DEFAULT_SCHEDULE, done: new Set(done) })
   // A new look (not a new minute) remounts the scene so it eases in.
   const lookKey = JSON.stringify(state, (key, value) => (key === 'dayKey' || key === 'meals' ? undefined : value))
-  const count = actions.filter((id) => done.includes(id)).length
+  const count = order.filter((id) => done.includes(id)).length
 
-  // Moves apply on screen at once; the server keeps the latest order in the background.
-  function move(id: ActionId, direction: -1 | 1) {
-    const next = moveAction(order, id, direction)
+  // A short hold starts the drag, so a quick tap still flips the switch and a swipe still scrolls.
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { delay: 250, tolerance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+
+  function onDragEnd({ active, over }: DragEndEvent) {
+    const id = parseActionId(active.id)
+    const overId = over ? parseActionId(over.id) : null
+    if (!id || !overId) return
+    const next = moveTo(order, id, overId)
     setOrder(next)
     startTransition(async () => {
       const form = new FormData()
@@ -73,70 +129,19 @@ export function HomeLive({
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold tracking-tight">Tareas de hoy</h2>
-        <button
-          type="button"
-          onClick={() => setEditing((v) => !v)}
-          aria-pressed={editing}
-          className="btn-neu h-10 px-4 text-sm font-medium"
-        >
-          {editing ? 'Listo' : 'Ordenar'}
-        </button>
-      </div>
+      <h2 className="mt-4 text-xl font-bold tracking-tight">Tareas de hoy</h2>
       <p className="mt-1 text-sm text-muted">
-        {editing
-          ? 'Usa las flechas para poner tus tareas en el orden de tu día.'
-          : `${count} de ${actions.length} hechas. Sin culpas: mañana se vuelve a empezar.`}
+        {count} de {order.length} hechas. Mantén presionada una tarea para moverla.
       </p>
-      <ul className="neu-card mt-4 divide-y divide-[color:color-mix(in_srgb,var(--text)_10%,transparent)] rounded-3xl px-5 py-2">
-        {actions.map((id, index) => {
-          const isDone = done.includes(id)
-          const { title, hint } = ACTION_LABELS[id]
-          return (
-            <li key={id} className="flex items-center gap-4 py-4">
-              <span aria-hidden="true" className="h-10 w-1 shrink-0 rounded-full bg-[var(--primary)]" />
-              <div className="min-w-0 flex-1">
-                <p className={`task-title text-lg font-semibold ${isDone ? 'text-muted line-through' : ''}`}>{title}</p>
-                <p className="truncate text-xs text-muted">{hint}</p>
-              </div>
-              {editing ? (
-                <div className="flex shrink-0 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => move(id, -1)}
-                    disabled={index === 0}
-                    aria-label={`Subir ${title}`}
-                    className="btn-neu grid size-10 place-items-center disabled:opacity-30"
-                  >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => move(id, 1)}
-                    disabled={index === actions.length - 1}
-                    aria-label={`Bajar ${title}`}
-                    className="btn-neu grid size-10 place-items-center disabled:opacity-30"
-                  >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={isDone}
-                  aria-label={title}
-                  onClick={() => flip(id)}
-                  className={`switch ${isDone ? 'switch-on' : ''}`}
-                >
-                  <span className="switch-knob" aria-hidden="true">{isDone ? '✓' : '✕'}</span>
-                </button>
-              )}
-            </li>
-          )
-        })}
-      </ul>
+      <DndContext id="daily-tasks" sensors={sensors} collisionDetection={closestCenter} modifiers={[verticalOnly]} onDragEnd={onDragEnd}>
+        <SortableContext items={order} strategy={verticalListSortingStrategy}>
+          <ul className="neu-card mt-4 divide-y divide-[color:color-mix(in_srgb,var(--text)_10%,transparent)] rounded-3xl px-5 py-2">
+            {order.map((id) => (
+              <Task key={id} id={id} isDone={done.includes(id)} onFlip={() => flip(id)} />
+            ))}
+          </ul>
+        </SortableContext>
+      </DndContext>
     </>
   )
 }
