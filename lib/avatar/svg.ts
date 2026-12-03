@@ -123,3 +123,8 @@ function head(hero: Hero, c: HeroColors, look: AvatarLook): string {
 export function heroMarkup(hero: Hero, colors: HeroColors, look: AvatarLook): string {
   return body(colors, look) + head(hero, colors, look)
 }
+
+// Only the head, for the sleeping scene (the body stays under the blanket).
+export function headMarkup(hero: Hero, colors: HeroColors, look: AvatarLook): string {
+  return head(hero, colors, look)
+}
