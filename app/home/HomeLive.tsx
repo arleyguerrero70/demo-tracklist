@@ -37,6 +37,12 @@ function Task({ id, isDone, onFlip }: { id: ActionId; isDone: boolean; onFlip: (
       {...attributes}
       {...listeners}
     >
+      {/* Hint that the row can be moved: the whole row is the handle (hold to drag). */}
+      <svg className="-mr-2 shrink-0 text-muted" width="14" height="22" viewBox="0 0 14 22" fill="currentColor" aria-hidden="true">
+        <circle cx="3.5" cy="4" r="1.8" /><circle cx="10.5" cy="4" r="1.8" />
+        <circle cx="3.5" cy="11" r="1.8" /><circle cx="10.5" cy="11" r="1.8" />
+        <circle cx="3.5" cy="18" r="1.8" /><circle cx="10.5" cy="18" r="1.8" />
+      </svg>
       <span aria-hidden="true" className="h-10 w-1 shrink-0 rounded-full bg-[var(--primary)]" />
       <div className="min-w-0 flex-1">
         <p className={`task-title text-lg font-semibold ${isDone ? 'text-muted line-through' : ''}`}>{title}</p>
